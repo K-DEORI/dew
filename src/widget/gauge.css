@@ -1,0 +1,164 @@
+:host {
+  all: initial;
+}
+
+.wrap {
+  position: fixed;
+  right: 20px;
+  bottom: 96px;
+  z-index: 2147483647;
+  font: 13px system-ui, sans-serif;
+  color: #e8fbff;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  background: none;
+}
+
+button:focus-visible {
+  outline: 2px solid #7ff0ff;
+  outline-offset: 2px;
+}
+
+.tank {
+  position: relative;
+  width: 72px;
+  height: 96px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0a2239;
+  box-shadow: 0 6px 20px #0007;
+}
+
+.tank svg {
+  position: absolute;
+  inset: 0;
+}
+
+.level {
+  transform: translateY(100px);
+  transition: transform 1.2s cubic-bezier(.3, 1.3, .5, 1);
+}
+
+.wave {
+  animation: flow 3s linear infinite;
+}
+
+.back {
+  animation-duration: 5s;
+  animation-direction: reverse;
+  opacity: .4;
+}
+
+@keyframes flow {
+  to { transform: translateX(-100px); }
+}
+
+.read {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  text-align: left;
+  text-shadow: 0 1px 4px #000a;
+}
+
+.read b {
+  display: block;
+  font-size: 20px;
+}
+
+.panel {
+  position: absolute;
+  right: 0;
+  bottom: 106px;
+  width: 230px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #071a2bf2;
+  border: 1px solid #1d4a66;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: .25s;
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 12px;
+}
+
+.open .panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.more {
+  display: none;
+  margin-top: 12px;
+}
+
+.pinned .more {
+  display: block;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr 32px;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fuel-color);
+}
+
+.muted {
+  color: #8fb6c9;
+}
+
+.min {
+  padding: 8px 0 0;
+  text-decoration: underline;
+}
+
+.tab {
+  display: none;
+  position: fixed;
+  right: 0;
+  bottom: 120px;
+  padding: 12px 5px;
+  border-radius: 10px 0 0 10px;
+  background: #0a2239;
+  color: var(--fuel-color);
+}
+
+.minimised .tank,
+.minimised .panel {
+  display: none;
+}
+
+.minimised .tab {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave {
+    animation: none;
+  }
+
+  .level,
+  .panel {
+    transition: none;
+  }
+}
