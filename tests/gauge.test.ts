@@ -2,17 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { SITE_SAMPLES, formatTokens, fuelColor, getSample } from '../src/widget/sample';
 
 describe('sample data', () => {
-  it('has a sample for each supported hostname', () => {
-    expect(Object.keys(SITE_SAMPLES).sort()).toEqual([
-      'chatgpt.com',
-      'claude.ai',
-      'gemini.google.com',
-    ]);
-  });
-
-  it('returns undefined for an unknown hostname', () => {
-    expect(getSample('example.com')).toBeUndefined();
-    expect(getSample('toString')).toBeUndefined();
+  it('has a sample for each supported site', () => {
+    expect(Object.keys(SITE_SAMPLES).sort()).toEqual(['chatgpt', 'claude', 'gemini']);
+    expect(getSample('claude').left).toBe(66);
+    expect(getSample('chatgpt').left).toBe(42);
+    expect(getSample('gemini').left).toBe(14);
   });
 
   it('uses the planned colour thresholds', () => {

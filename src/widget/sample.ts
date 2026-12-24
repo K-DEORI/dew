@@ -1,7 +1,8 @@
+import type { SiteId } from '../adapters/types';
+
 export type FuelColor = '#2ee6c5' | '#ffc15e' | '#ff6b6b';
 
 export interface SiteSample {
-  name: string;
   left: number;
   used: number;
   budget: number;
@@ -9,9 +10,8 @@ export interface SiteSample {
 }
 
 // SAMPLE DATA: replace with real readings in later phases.
-export const SITE_SAMPLES: Record<string, SiteSample> = {
-  'claude.ai': {
-    name: 'Claude',
+export const SITE_SAMPLES: Record<SiteId, SiteSample> = {
+  claude: {
     left: 66,
     used: 34000,
     budget: 100000,
@@ -22,8 +22,7 @@ export const SITE_SAMPLES: Record<string, SiteSample> = {
       ['Sun', 48000],
     ],
   },
-  'chatgpt.com': {
-    name: 'ChatGPT',
+  chatgpt: {
     left: 42,
     used: 58000,
     budget: 100000,
@@ -34,8 +33,7 @@ export const SITE_SAMPLES: Record<string, SiteSample> = {
       ['Sun', 12000],
     ],
   },
-  'gemini.google.com': {
-    name: 'Gemini',
+  gemini: {
     left: 14,
     used: 86000,
     budget: 100000,
@@ -48,8 +46,8 @@ export const SITE_SAMPLES: Record<string, SiteSample> = {
   },
 };
 
-export function getSample(hostname: string): SiteSample | undefined {
-  return Object.hasOwn(SITE_SAMPLES, hostname) ? SITE_SAMPLES[hostname] : undefined;
+export function getSample(site: SiteId): SiteSample {
+  return SITE_SAMPLES[site];
 }
 
 // teal = fine, amber = getting low, coral = nearly empty

@@ -1,4 +1,7 @@
 import { browser } from '#imports';
+import { SITE_NAMES } from '../adapters/detect';
+import type { SiteAdapter } from '../adapters/types';
+import type { UsageTotals } from '../core/tracker';
 import css from './gauge.css?inline';
 import { formatTokens, fuelColor, getSample } from './sample';
 
@@ -6,11 +9,15 @@ const HOST_ID = 'ai-fuel-gauge-host';
 const WAVE_PATH = 'M0 0q25-7 50 0t50 0t50 0t50 0V120H0Z';
 const CLOSE_DELAY_MS = 300;
 
-export function mountGauge(): void {
-  if (document.getElementById(HOST_ID)) return;
+export interface GaugeHandle {
+  setEstimate(totals: UsageTotals): void;
+}
 
-  const sample = getSample(location.hostname);
-  if (!sample) return;
+export function mountGauge(adapter: SiteAdapter): GaugeHandle | undefined {
+  if (document.getElementById(HOST_ID)) return undefined;
+
+  const sample = getSample(adapter.id);
+  const siteName = SITE_NAMES[adapter.id];
 
   const color = fuelColor(sample.left);
   const host = document.createElement('div');
@@ -34,8 +41,9 @@ export function mountGauge(): void {
 
   wrap.innerHTML = `
     <div class="panel" id="gauge-panel">
-      <strong>${sample.name}</strong> <span class="muted">sample data</span>
+      <strong>${siteName}</strong> <span class="muted">sample data</span>
       <div>${formatTokens(sample.used)} used, ${formatTokens(sample.budget - sample.used)} left today</div>
+      <div class="muted estimate" hidden></div>
       <div class="more">
         <div class="muted">Past days (tokens)</div>
         ${rows}
@@ -43,7 +51,7 @@ export function mountGauge(): void {
       </div>
     </div>
     <button class="tank" type="button" aria-controls="gauge-panel" aria-expanded="false"
-      aria-label="${sample.name}: ${sample.left}% left. Show details">
+      aria-label="${siteName}: ${sample.left}% left. Show details">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">
         <g class="level" fill="${color}">
           <path class="wave back" d="${WAVE_PATH}" transform="translate(0 -4)"/>
@@ -66,6 +74,7 @@ export function mountGauge(): void {
   const tab = $<HTMLButtonElement>('.tab');
   const minimise = $<HTMLButtonElement>('.min');
   const level = $<SVGGElement>('.level');
+  const estimate = $<HTMLDivElement>('.estimate');
 
   let closeTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -136,4 +145,12 @@ export function mountGauge(): void {
     .catch(() => {
       // storage unavailable: keep the default expanded state
     });
+
+  return {
+    setEstimate(totals) {
+      const total = totals.inputTokens + totals.outputTokens;
+      estimate.textContent = `Estimated: ${total} tokens (${totals.inputTokens} in, ${totals.outputTokens} out)`;
+      estimate.hidden = false;
+    },
+  };
 }
